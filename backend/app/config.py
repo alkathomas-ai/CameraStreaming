@@ -52,6 +52,22 @@ class Settings(BaseSettings):
     mediamtx_playback_url: str = "http://127.0.0.1:9996"
     # Transcode H.265 recordings to H.264 for browsers without HEVC (uses WEB_ENCODER / WEB_BITRATE).
 
+    # --- Object detection (YOLOX on ONNX Runtime, sampled frames) ---
+    # yolox_nano | yolox_tiny | yolox_s | yolox_m | yolox_l | yolox_x, or a path to a YOLOX-format .onnx
+    detection_model: str = "yolox_s"
+    detection_confidence: float = 0.5  # minimum score, 0..1
+    # COCO class names and/or groups: person, vehicle (bicycle car motorcycle bus truck), animal; "*" = all 80
+    detection_classes: str = "person,vehicle,animal"
+    detection_interval: float = 1.0  # seconds between analysed frames per camera
+    # Decode only keyframes (I-frames): much cheaper, but frames are then at most one per GOP
+    # (typically 1-4 s). Set false to sample exactly every DETECTION_INTERVAL.
+    detection_keyframes_only: bool = True
+    detection_stream: str = "sub"  # sub | main — sub falls back to main when there is no working sub stream
+    detection_frame_width: int = 960  # frames are downscaled to this width before analysis / snapshots
+    detection_threads: int = 4  # ONNX Runtime CPU threads (shared by all cameras)
+    detection_event_gap: float = 30.0  # seconds without the object before a new event starts
+    detection_retention_days: int = 30  # events + snapshots
+
     # --- ONVIF ---
     discovery_timeout: float = 3.0
     onvif_timeout: float = 8.0
