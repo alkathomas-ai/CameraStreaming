@@ -1,0 +1,6 @@
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+sqlmodel>=0.0.22
+pydantic-settings>=2.4
+ifaddr>=0.2

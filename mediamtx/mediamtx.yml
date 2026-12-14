@@ -1,0 +1,63 @@
+# MediaMTX config for CCTV.
+#
+# Camera paths are NOT listed under `paths:` on purpose. The FastAPI backend owns them: it reads the
+# camera table and creates/updates/deletes them at runtime through the control API (port 9997):
+#   camN          main stream    (source: rtsp://user:pass@camera/...)
+#   camN_sub      sub stream
+#   camN_h265     H.264 -> H.265 transcode (runOnDemand ffmpeg)
+#   camN*_web     H.265 -> H.264 rendition for browsers without HEVC (runOnDemand ffmpeg)
+# plus the per-camera recording settings (record, recordPath, recordDeleteAfter, ...).
+# Doing it this way keeps camera passwords out of this file, applies changes instantly without a
+# restart, and the backend re-pushes everything every 15 s so a restarted MediaMTX recovers by itself.
+# See the live config with:  curl http://127.0.0.1:9997/v3/config/paths/list
+
+logLevel: info
+logDestinations: [stdout]
+
+# Control API (used by the backend). Default auth allows API only from localhost.
+api: true
+apiAddress: 127.0.0.1:9997
+
+# RTSP — used by ffmpeg transcoders and any external RTSP client / NVR.
+rtsp: true
+rtspAddress: :8554
+rtspTransports: [tcp, udp]
+
+# WebRTC (WHEP) — primary low-latency browser live view.
+webrtc: true
+webrtcAddress: :8889
+webrtcLocalUDPAddress: :8189
+webrtcAllowOrigins: ["*"]
+# If browsers are on another network/NAT, add the server's reachable IP/hostname here:
+webrtcAdditionalHosts: []
+
+# HLS — fallback player (also used for H.265 on browsers without WebRTC HEVC).
+hls: true
+hlsAddress: :8888
+hlsAllowOrigins: ["*"]
+hlsVariant: lowLatency
+hlsSegmentDuration: 1s
+hlsPartDuration: 200ms
+
+rtmp: false
+srt: false
+moq: false
+
+# Playback server — serves recorded footage (/list, /get). Bound to localhost: the backend
+# proxies it as /api/playback/... (it has no auth of its own beyond the IP restriction).
+playback: true
+playbackAddress: 127.0.0.1:9996
+
+# Recording defaults. The backend sets these per camera path (record on/off, retention, and
+# recordPath = RECORDINGS_DIR/%path/...), so these values only apply to paths it doesn't manage.
+pathDefaults:
+  record: false
+  recordPath: ../recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+  recordFormat: fmp4
+  recordPartDuration: 1s
+  recordSegmentDuration: 10m
+  recordDeleteAfter: 7d
+
+paths:
+  # Allow ad-hoc publishers (e.g. test streams) on any other path.
+  all_others:

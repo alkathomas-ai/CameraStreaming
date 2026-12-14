@@ -1,0 +1,15 @@
+# Optional: run MediaMTX (with ffmpeg bundled for H.265 transcoding) in Docker.
+# Host networking keeps WebRTC/ICE simple. Run the backend natively so ONVIF multicast discovery works.
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:latest-ffmpeg
+    network_mode: host
+    restart: unless-stopped
+    volumes:
+      - ./mediamtx/mediamtx.yml:/mediamtx.yml:ro
+      # Recordings: the backend tells MediaMTX an absolute recordPath (RECORDINGS_DIR), so mount the
+      # host directory at the same absolute path inside the container.
+      - ./recordings:${PWD}/recordings
+    # For hevc_vaapi / hevc_qsv hardware encoding:
+    # devices:
+    #   - /dev/dri:/dev/dri

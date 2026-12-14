@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+backend/.venv/
+backend/data/
+backend/.env
+__pycache__/
+*.pyc
+mediamtx/mediamtx
+mediamtx/auto.*
+recordings/
